@@ -83,6 +83,14 @@
     }));
     $('#openBox').addEventListener('click', openGift);
     $('#giftVisual').addEventListener('click', openGift);
+    $('#heroPlay').addEventListener('click', () => {
+      if (card.mode !== 'gift') {
+        card.mode = 'gift';
+        setMode('gift');
+      }
+      $('#playArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.setTimeout(() => $('#openBox').focus({ preventScroll: true }), 400);
+    });
     $$('[data-replay]').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.replay === 'gift') resetGift(true);
       else resetPaint();

@@ -62,14 +62,15 @@ button { color: inherit; }
 .kicker-shape { width: 11px; height: 11px; border-radius: 3px 7px 4px 7px; background: var(--color-accent-3); rotate: 15deg; }
 .hero h1 { max-width: 13ch; font-size: clamp(44px, 5.25vw, 72px); line-height: 1.12; }
 .hero-description { max-width: 34ch; margin-top: 20px; color: var(--color-ink-2); font-size: 18px; line-height: 1.65; }
-.hero-note { display: flex; align-items: center; gap: var(--space-sm); margin-top: 32px; color: var(--color-muted); font-size: 14px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-lg); }
+.hero-note { display: flex; align-items: center; gap: var(--space-sm); margin-top: 20px; color: var(--color-muted); font-size: 14px; }
 .note-star { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: var(--color-mint); color: var(--color-mint-deep); }
 .note-star::before, .result-spark::before, .footer-sun::before { display: block; width: 17px; height: 17px; background: currentColor; clip-path: polygon(50% 0, 61% 37%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); content: ""; }
 .hero-art { position: relative; display: grid; min-height: 430px; place-items: center; isolation: isolate; }
 .paper-sun { position: absolute; top: 26px; right: 9%; width: 315px; aspect-ratio: 1; border-radius: 50%; background: var(--color-accent); opacity: .66; }
 .orbit { position: absolute; z-index: -1; width: min(95%, 520px); height: 235px; border: 1px solid color-mix(in oklab, var(--color-accent-2) 20%, transparent); border-radius: 50%; rotate: -17deg; }
 .orbit-two { width: min(78%, 440px); height: 310px; border-color: color-mix(in oklab, var(--color-coral) 22%, transparent); rotate: 22deg; }
-.hero-parcel { position: relative; display: grid; width: clamp(210px, 28vw, 310px); aspect-ratio: 1.1; place-items: center; rotate: 5deg; border-radius: 30px 26px 34px 24px; background: var(--color-coral); box-shadow: 0 12px 0 color-mix(in oklab, var(--color-coral) 75%, black), 0 32px 36px -22px var(--color-shadow), inset 3px 4px 0 color-mix(in oklab, white 24%, transparent); clip-path: polygon(0 3%, 98% 0, 100% 93%, 93% 100%, 1% 98%); }
+.hero-parcel { position: relative; display: grid; width: clamp(210px, 28vw, 310px); aspect-ratio: 1.1; place-items: center; rotate: 5deg; border-radius: 30px 26px 34px 24px; background: var(--color-coral); box-shadow: 0 12px 0 color-mix(in oklab, var(--color-coral) 75%, black), 0 32px 36px -22px var(--color-shadow), inset 3px 4px 0 color-mix(in oklab, white 24%, transparent); clip-path: polygon(0 3%, 98% 0, 100% 93%, 93% 100%, 1% 98%); animation: parcel-arrive 560ms var(--ease-out) both; }
 .parcel-ribbon { position: absolute; top: 0; left: 46%; width: 8%; height: 100%; background: var(--color-accent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent-deep) 30%, transparent); }
 .parcel-knot { position: absolute; top: 13%; width: 96px; height: 72px; border: 15px solid var(--color-accent); border-radius: 70% 40% 70% 35%; rotate: 24deg; filter: drop-shadow(2px 3px 0 color-mix(in oklab, var(--color-accent-deep) 55%, transparent)); }
 .parcel-knot::after { position: absolute; top: -14px; left: 21px; width: 62px; height: 58px; border: 14px solid var(--color-accent); border-radius: 40% 72% 34% 70%; content: ""; rotate: 92deg; }
@@ -217,6 +218,7 @@ button { color: inherit; }
 #copyStatus { display: block; min-height: 1lh; margin-top: var(--space-xs); color: var(--color-muted); font-size: 11px; }
 
 @keyframes box-pop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-16px) rotate(-4deg) scale(1.04); } 70% { transform: translateY(0) rotate(3deg); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes parcel-arrive { from { opacity: 0; transform: translateY(-14px) rotate(-3deg) scale(.94); } to { opacity: 1; transform: translateY(0) rotate(0) scale(1); } }
 @keyframes lid-flight { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 25% { opacity: 1; transform: translate(0, -10px) rotate(-5deg); } 100% { opacity: 0; transform: translate(32px, -86px) rotate(26deg); } }
 @keyframes sparkle { 0%, 100% { opacity: 1; rotate: 0deg; } 50% { opacity: .35; rotate: 20deg; } }
 @keyframes card-arrive { from { opacity: 0; transform: translateY(12px) rotate(-2deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
@@ -263,7 +265,9 @@ button { color: inherit; }
   .hero-kicker { margin-bottom: var(--space-md); font-size: 12px; }
   .hero h1 { font-size: clamp(40px, 12vw, 57px); }
   .hero-description { max-width: 34ch; margin-top: var(--space-sm); font-size: 16px; }
-  .hero-note { margin-top: 20px; }
+  .hero-actions { gap: var(--space-xs); margin-top: var(--space-md); }
+  .hero-actions .button { min-height: 48px; padding-inline: var(--space-sm); font-size: 13px; }
+  .hero-note { margin-top: var(--space-md); }
   .hero-art { min-height: 300px; margin-top: calc(-1 * var(--space-2xs)); }
   .paper-sun { top: 22px; right: 19%; width: 205px; }
   .hero-parcel { width: 220px; }
@@ -334,6 +338,7 @@ button { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero-parcel { animation: none; }
   .box-spark { animation: none; }
   .gift-visual.is-opening, .gift-visual.is-opening .gift-lid, .result-card, .tomato-toss.is-flying { animation: none; }
 }
