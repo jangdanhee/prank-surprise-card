@@ -1,5 +1,5 @@
 (() => {
-  const defaults = { mode: 'gift', layers: 5, message: '늘 고맙고, 네가 최고야!', postscript: '', sender: '장난꾸러기', paint: 'red' };
+  const defaults = { mode: 'gift', layers: 5, message: '늘 고맙고, 네가 최고야!', sender: '장난꾸러기', paint: 'red', question: '', answer: '' };
   const paintColors = { red: '--paint-red', pink: '--paint-pink', blue: '--paint-blue', green: '--paint-green', yellow: '--paint-yellow' };
   const quotes = [
     '안에 또 뭐가 있을까요?',
@@ -23,6 +23,8 @@
   let audioContext;
   let splashes = [];
   let hitPercent = 0;
+  let scratchPercent = 0;
+  let scratching = false;
   let canvasWidth = 0;
   let canvasHeight = 0;
   let dpr = 1;
@@ -53,10 +55,11 @@
       if (!decoded || typeof decoded !== 'object') { hasSharedCard = false; return { ...defaults }; }
       hasSharedCard = true;
       return {
-        mode: decoded.mode === 'tomato' ? 'tomato' : 'gift',
+        mode: ['tomato', 'scratch', 'quiz'].includes(decoded.mode) ? decoded.mode : 'gift',
         layers: Math.max(5, Math.min(30, Number(decoded.layers) || defaults.layers)),
         message: typeof decoded.message === 'string' ? [...decoded.message].slice(0, 120).join('') : defaults.message,
-        postscript: typeof decoded.postscript === 'string' ? [...decoded.postscript].slice(0, 80).join('') : '',
+        question: typeof decoded.question === 'string' ? [...decoded.question].slice(0, 80).join('') : '',
+        answer: typeof decoded.answer === 'string' ? [...decoded.answer].slice(0, 24).join('') : '',
         sender: typeof decoded.sender === 'string' ? [...decoded.sender].slice(0, 24).join('') : defaults.sender,
         paint: Object.keys(paintColors).includes(decoded.paint) ? decoded.paint : defaults.paint
       };
@@ -65,8 +68,6 @@
 
   function init() {
     $('#messageInput').value = card.message;
-    $('#postscriptInput').value = card.postscript || '';
-    $('#postscriptCount').textContent = `${[...(card.postscript || '')].length} / 80`;
     $('#senderInput').value = card.sender;
     $('#layerRange').value = card.layers;
     $('#layerOutput').value = `${card.layers}겹`;
@@ -77,6 +78,8 @@
     setMode(card.mode);
     resetGift(false);
     selectPaint(card.paint);
+    resetScratch();
+    $('#quizQuestionText').textContent = card.question || '질문을 준비하는 중이에요.';
     bindEvents();
     requestAnimationFrame(sizePaintCanvas);
     window.addEventListener('resize', sizePaintCanvas, { passive: true });
@@ -91,6 +94,8 @@
         card.mode = tab.dataset.mode;
         resetGift(false);
         resetPaint();
+        resetScratch();
+        resetQuiz();
       }
     }));
     $('#openBox').addEventListener('click', openGift);
@@ -120,12 +125,10 @@
       clearError();
     });
     $('#senderInput').addEventListener('input', () => { clearError(); updateMessagePreview(); });
-    $('#postscriptInput').addEventListener('input', (event) => {
-      $('#postscriptCount').textContent = `${[...event.target.value].length} / 80`;
-    });
     $$('input[name="mode"]').forEach((radio) => radio.addEventListener('change', () => {
       $('#layerSetting').hidden = radio.value !== 'gift';
       $('#paintSetting').hidden = radio.value !== 'tomato';
+      $('#quizSettings').hidden = radio.value !== 'quiz';
     }));
     $$('.phrase-category').forEach((button) => button.addEventListener('click', () => {
       phraseCategory = button.dataset.messageCategory;
@@ -156,12 +159,46 @@
       }
     });
     $('#showMessage').addEventListener('click', () => showResult('paintResult'));
-    $$('[data-reveal-postscript]').forEach((button) => button.addEventListener('click', () => {
-      const message = button.nextElementSibling;
-      message.hidden = false;
-      button.hidden = true;
-      playTone('pop');
-    }));
+    $('#scratchReveal').addEventListener('click', () => {
+      if (scratchPercent < 45) return;
+      $('#scratchResult').hidden = false;
+      fillResult($('#scratchResult'));
+      playTone('fanfare');
+      burst($('.scratch-stage'), 55);
+    });
+    $('#scratchReplay').addEventListener('click', resetScratch);
+    $('#scratchCanvas').addEventListener('pointerdown', (event) => {
+      scratching = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      scratchAt(event);
+      playTone('tap');
+    });
+    $('#scratchCanvas').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      const rect = event.currentTarget.getBoundingClientRect();
+      scratchAt({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 });
+    });
+    $('#scratchCanvas').addEventListener('pointermove', (event) => { if (scratching) scratchAt(event); });
+    $('#scratchCanvas').addEventListener('pointerup', () => { scratching = false; });
+    $('#scratchCanvas').addEventListener('pointercancel', () => { scratching = false; });
+    $('#quizForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (normalizeAnswer($('#quizGuess').value) !== normalizeAnswer(card.answer)) {
+        $('#quizFeedback').textContent = '아쉽지만 정답이 아니에요. 다시 생각해 봐요!';
+        $('#quizGuess').select();
+        playTone('tap');
+        return;
+      }
+      $('#quizFeedback').textContent = '정답! 친구의 메시지가 도착했어요.';
+      fillResult($('#quizResult'));
+      $('#quizResult').hidden = false;
+      $('.quiz-doodle').hidden = true;
+      $('.quiz-stage-caption').hidden = true;
+      playTone('fanfare');
+      burst($('.quiz-stage'), 55);
+    });
+    $('#quizReplay').addEventListener('click', resetQuiz);
     $('#undoPaint').addEventListener('click', undoPaint);
     $('#clearPaint').addEventListener('click', () => {
       resetPaint();
@@ -174,24 +211,28 @@
       $('#senderIntro').textContent = `${card.sender || '누군가'}가 보낸 카드가 도착했어요.`;
       resetGift(false);
       resetPaint();
+      resetScratch();
+      resetQuiz();
       selectPaint(card.paint);
+      $('#quizQuestionText').textContent = card.question || '질문을 준비하는 중이에요.';
       setMode(card.mode);
     });
   }
 
   function setMode(mode) {
-    const isGift = mode !== 'tomato';
     document.body.classList.toggle('is-shared-card', hasSharedCard);
-    document.body.dataset.sharedMode = isGift ? 'gift' : 'tomato';
-    $('#giftPanel').hidden = !isGift;
-    $('#tomatoPanel').hidden = isGift;
-    $('#giftTab').classList.toggle('is-active', isGift);
-    $('#tomatoTab').classList.toggle('is-active', !isGift);
-    $('#giftTab').setAttribute('aria-selected', String(isGift));
-    $('#tomatoTab').setAttribute('aria-selected', String(!isGift));
+    document.body.dataset.sharedMode = mode;
+    $$('[role="tabpanel"].game-panel').forEach((panel) => { panel.hidden = panel.id !== `${mode}Panel`; });
+    $$('[role="tab"][data-mode]').forEach((tab) => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
     $('#layerSetting').hidden = $('#createForm input[name="mode"]:checked').value !== 'gift';
     $('#paintSetting').hidden = $('#createForm input[name="mode"]:checked').value !== 'tomato';
-    if (!isGift) requestAnimationFrame(sizePaintCanvas);
+    if (mode === 'tomato') requestAnimationFrame(sizePaintCanvas);
+    if (mode === 'scratch') requestAnimationFrame(sizeScratchCanvas);
+    $('#quizSettings').hidden = $('#createForm input[name="mode"]:checked').value !== 'quiz';
   }
 
   function resetGift(announce) {
@@ -204,6 +245,66 @@
     $('#giftQuip').textContent = announce ? '좋아요, 이번엔 천천히 열어 봐요.' : quotes[0];
     $('#giftStage').style.setProperty('--gift-main', 'var(--gift-coral)');
     $('#giftStage').style.setProperty('--gift-ribbon', 'var(--gift-ribbon-yellow)');
+  }
+
+  function resetQuiz() {
+    $('#quizResult').hidden = true;
+    $('.quiz-doodle').hidden = false;
+    $('.quiz-stage-caption').hidden = false;
+    $('#quizGuess').value = '';
+    $('#quizFeedback').textContent = '힌트에 맞는 답을 적어 보세요.';
+  }
+
+  function normalizeAnswer(value) { return value.trim().toLocaleLowerCase('ko-KR').replace(/\s+/g, ''); }
+
+  function resetScratch() {
+    scratchPercent = 0;
+    $('#scratchResult').hidden = true;
+    $('#scratchSecret').textContent = card.message;
+    $('#scratchReveal').disabled = true;
+    $('#scratchHelp').textContent = '카드를 문질러 보세요.';
+    setProgress($('#scratchProgress'), $('#scratchProgressText'), 0);
+    const canvas = $('#scratchCanvas');
+    canvas.width = 0;
+    canvas.height = 0;
+    requestAnimationFrame(sizeScratchCanvas);
+  }
+
+  function sizeScratchCanvas() {
+    const canvas = $('#scratchCanvas');
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width === Math.round(rect.width * scale) && canvas.height === Math.round(rect.height * scale)) return;
+    canvas.width = Math.round(rect.width * scale);
+    canvas.height = Math.round(rect.height * scale);
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    gradient.addColorStop(0, '#c7cbd0'); gradient.addColorStop(.48, '#f4f5f6'); gradient.addColorStop(1, '#a9afb7');
+    ctx.fillStyle = gradient; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#5c626b'; ctx.font = `700 ${Math.round(18 * scale)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('여기를 문질러요', canvas.width / 2, canvas.height / 2);
+    ctx.globalCompositeOperation = 'destination-out';
+  }
+
+  function scratchAt(event) {
+    if (!$('#scratchResult').hidden) return;
+    const canvas = $('#scratchCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width; const scaleY = canvas.height / rect.height;
+    const ctx = canvas.getContext('2d');
+    ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath();
+    ctx.arc((event.clientX - rect.left) * scaleX, (event.clientY - rect.top) * scaleY, 25 * Math.min(scaleX, scaleY), 0, Math.PI * 2); ctx.fill();
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let cleared = 0; let samples = 0;
+    for (let y = 2; y < 10; y += 1) for (let x = 2; x < 14; x += 1) {
+      const offset = (Math.floor(y / 12 * canvas.height) * canvas.width + Math.floor(x / 16 * canvas.width)) * 4 + 3;
+      if (pixels[offset] < 96) cleared += 1; samples += 1;
+    }
+    scratchPercent = Math.round(cleared / samples * 100);
+    setProgress($('#scratchProgress'), $('#scratchProgressText'), scratchPercent);
+    $('#scratchReveal').disabled = scratchPercent < 45;
+    $('#scratchHelp').textContent = scratchPercent >= 45 ? '좋아요! 메시지를 확인할 수 있어요.' : '카드를 조금 더 문질러 보세요.';
   }
 
   function openGift() {
@@ -247,11 +348,6 @@
   function fillResult(result) {
     $('.secret-message', result).textContent = card.message || '메시지를 준비하지 못했어요.';
     $('.result-sender', result).textContent = card.sender ? `— ${card.sender}` : '';
-    const postscriptButton = $('[data-reveal-postscript]', result);
-    const postscriptMessage = $('.postscript-message', result);
-    postscriptMessage.textContent = card.postscript;
-    postscriptButton.hidden = !card.postscript;
-    postscriptMessage.hidden = true;
   }
 
   function showResult(id) {
@@ -448,8 +544,8 @@
     $('#copyStatus').textContent = '';
     clearError();
     $('#messageInput').value = card.message;
-    $('#postscriptInput').value = card.postscript || '';
-    $('#postscriptCount').textContent = `${[...(card.postscript || '')].length} / 80`;
+    $('#quizQuestion').value = card.question || '';
+    $('#quizAnswer').value = card.answer || '';
     $('#senderInput').value = card.sender;
     $('#messageCount').textContent = `${[...card.message].length} / 120`;
     updateMessagePreview();
@@ -466,9 +562,12 @@
     if (!message) { setError('비밀 메시지를 적어 주세요.', $('#messageInput')); return; }
     if ([...message].length > 120) { setError('메시지는 120자 안으로 적어 주세요.', $('#messageInput')); return; }
     const mode = $('input[name="mode"]:checked').value;
+    const question = $('#quizQuestion').value.trim();
+    const answer = $('#quizAnswer').value.trim();
+    if (mode === 'quiz' && !question) { setError('퀴즈 질문을 적어 주세요.', $('#quizQuestion')); return; }
+    if (mode === 'quiz' && !answer) { setError('퀴즈 정답을 적어 주세요.', $('#quizAnswer')); return; }
     const sender = [...$('#senderInput').value.trim()].slice(0, 24).join('');
-    const postscript = [...$('#postscriptInput').value.trim()].slice(0, 80).join('');
-    card = { mode, layers: Math.max(5, Math.min(30, Number($('#layerRange').value) || 5)), message, postscript, sender, paint: currentPaint };
+    card = { mode, layers: Math.max(5, Math.min(30, Number($('#layerRange').value) || 5)), message, sender, paint: currentPaint, question, answer };
     remaining = card.layers;
     const encoded = encodeCard(card);
     history.replaceState(null, '', `${location.pathname}${location.search}#${encoded}`);
@@ -479,6 +578,9 @@
     updateMessagePreview();
     resetGift(false);
     resetPaint();
+    resetScratch();
+    resetQuiz();
+    $('#quizQuestionText').textContent = card.question || '질문을 준비하는 중이에요.';
     setMode(card.mode);
     playTone('tap');
     $('#copyStatus').textContent = '새 카드 설정이 이 화면에도 적용됐어요.';

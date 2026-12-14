@@ -51,6 +51,8 @@
         <div class="mode-tabs" role="tablist" aria-label="카드 열기 방법">
           <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="giftPanel" id="giftTab" data-mode="gift"><span class="tab-icon gift-icon" aria-hidden="true">▱</span>선물상자</button>
           <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="tomatoPanel" id="tomatoTab" data-mode="tomato"><span class="tab-icon paint-icon" aria-hidden="true">●</span>물감 던지기</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="scratchPanel" id="scratchTab" data-mode="scratch"><span class="tab-icon" aria-hidden="true">▨</span>복권 긁기</button>
+          <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="quizPanel" id="quizTab" data-mode="quiz"><span class="tab-icon" aria-hidden="true">?</span>비밀 퀴즈</button>
         </div>
       </div>
 
@@ -74,7 +76,7 @@
             </svg>
           </button>
           <div class="stage-floor"></div><div class="stage-shadow"></div>
-          <div class="result-card" id="giftResult" hidden><span class="result-spark" aria-hidden="true"></span><p>마침내 찾았어요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="postscript-envelope" type="button" data-reveal-postscript hidden><span aria-hidden="true">✉</span> 추신 봉투 열기</button><p class="postscript-message" hidden></p><button class="text-button replay-button" type="button" data-replay="gift">다시 열어 보기</button></div>
+          <div class="result-card" id="giftResult" hidden><span class="result-spark" aria-hidden="true"></span><p>마침내 찾았어요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="text-button replay-button" type="button" data-replay="gift">다시 열어 보기</button></div>
         </div>
       </section>
 
@@ -112,8 +114,18 @@
             <button class="button button-secondary" id="clearPaint" type="button" disabled>처음부터 다시 칠하기</button>
           </div>
           <div class="tomato-toss" id="tomatoToss" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 18c-14-12-26 1-21 17 4 14 16 18 21 14 5 4 17 0 21-14 5-16-7-29-21-17Z" fill="var(--color-coral)"/><path d="m30 20-3-10 7 5 8-5-3 10-8-3Zm0 0-9-4 5 9-8 4 10 1 2-10Z" fill="var(--color-mint-deep)"/></svg></div>
-          <div class="result-card paint-result" id="paintResult" hidden><span class="result-spark" aria-hidden="true"></span><p>메시지가 도착했어요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="postscript-envelope" type="button" data-reveal-postscript hidden><span aria-hidden="true">✉</span> 추신 봉투 열기</button><p class="postscript-message" hidden></p><button class="text-button replay-button" type="button" data-replay="tomato">다시 해 보기</button></div>
+          <div class="result-card paint-result" id="paintResult" hidden><span class="result-spark" aria-hidden="true"></span><p>메시지가 도착했어요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="text-button replay-button" type="button" data-replay="tomato">다시 해 보기</button></div>
         </div>
+      </section>
+
+      <section class="game-panel extra-panel" id="scratchPanel" role="tabpanel" aria-labelledby="scratchTab" hidden>
+        <div class="game-instructions"><div class="instruction-top"><span class="mini-label">미션 03</span><span class="difficulty">손가락으로 긁기</span></div><h3>복권처럼<br>슥슥 긁어 봐요</h3><p class="game-copy">은색 칸을 문질러 숨겨진 메시지를 찾아요.</p><div class="progress-wrap"><div class="progress-label"><span>긁은 면적</span><span id="scratchProgressText">0%</span></div><div class="progress-track" role="progressbar" aria-label="긁은 면적" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="scratchProgress"></span></div></div><button class="button button-primary game-action" id="scratchReveal" type="button" disabled>메시지 확인하기 <span aria-hidden="true">↗</span></button><p class="tiny-hint" id="scratchHelp">카드를 문질러 보세요.</p></div>
+        <div class="stage scratch-stage"><div class="scratch-card" id="scratchCard"><span class="scratch-label">행운의 비밀 카드</span><p class="scratch-secret" id="scratchSecret"></p><canvas id="scratchCanvas" tabindex="0" aria-label="문질러서 은박을 지우는 카드. 키보드에서는 엔터 또는 스페이스를 누르세요."></canvas></div><div class="result-card scratch-result" id="scratchResult" hidden><span class="result-spark" aria-hidden="true"></span><p>비밀을 찾았어요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="text-button" type="button" id="scratchReplay">다시 긁기</button></div></div>
+      </section>
+
+      <section class="game-panel extra-panel quiz-panel" id="quizPanel" role="tabpanel" aria-labelledby="quizTab" hidden>
+        <div class="game-instructions"><div class="instruction-top"><span class="mini-label">미션 04</span><span class="difficulty">힌트 보고 맞히기</span></div><h3>비밀 퀴즈를<br>풀어 보세요</h3><p class="game-copy">친구가 준비한 질문의 답을 맞히면 메시지가 열려요.</p><div class="quiz-hint"><span>친구의 질문</span><p id="quizQuestionText">문제를 확인하는 중이에요.</p></div><form id="quizForm" class="quiz-form"><label class="visually-hidden" for="quizGuess">정답 입력</label><input id="quizGuess" type="text" maxlength="24" autocomplete="off" placeholder="정답을 입력해 주세요" required><button class="button button-primary" type="submit">정답 확인</button></form><p class="tiny-hint" id="quizFeedback" aria-live="polite">힌트에 맞는 답을 적어 보세요.</p></div>
+        <div class="stage quiz-stage"><div class="result-card" id="quizResult" hidden><span class="result-spark" aria-hidden="true"></span><p>정답이에요!</p><h4 class="secret-message"></h4><span class="result-sender"></span><button class="text-button" type="button" id="quizReplay">다시 풀기</button></div><div class="quiz-doodle" aria-hidden="true">?</div><p class="quiz-stage-caption">정답을 맞히면 준비된 한마디가 도착해요</p></div>
       </section>
     </section>
 
@@ -129,7 +141,7 @@
   <dialog class="create-dialog" id="createDialog" aria-labelledby="dialogTitle">
     <form class="create-form" id="createForm" novalidate>
       <div class="dialog-heading"><div><h2 id="dialogTitle">무슨 장난을 준비할까요?</h2></div><button class="close-dialog" type="button" aria-label="닫기" data-close-dialog>×</button></div>
-      <fieldset class="form-group"><legend>게임 방식</legend><div class="choice-row"><label class="mode-choice"><input type="radio" name="mode" value="gift" checked><span class="choice-mark">▱</span><span><b>선물상자</b><small>몇 번 열어야 할까요?</small></span></label><label class="mode-choice"><input type="radio" name="mode" value="tomato"><span class="choice-mark tomato-mark">●</span><span><b>물감 던지기</b><small>톡톡 칠해서 공개해요</small></span></label></div></fieldset>
+      <fieldset class="form-group"><legend>게임 방식</legend><div class="choice-row"><label class="mode-choice"><input type="radio" name="mode" value="gift" checked><span class="choice-mark">▱</span><span><b>선물상자</b><small>상자를 열어요</small></span></label><label class="mode-choice"><input type="radio" name="mode" value="tomato"><span class="choice-mark tomato-mark">●</span><span><b>물감 던지기</b><small>톡톡 칠해서 공개해요</small></span></label><label class="mode-choice"><input type="radio" name="mode" value="scratch"><span class="choice-mark">▨</span><span><b>복권 긁기</b><small>은박을 슥슥 긁어요</small></span></label><label class="mode-choice"><input type="radio" name="mode" value="quiz"><span class="choice-mark">?</span><span><b>비밀 퀴즈</b><small>질문에 답하면 열려요</small></span></label></div></fieldset>
       <div class="form-group layer-setting" id="layerSetting"><div class="range-label"><label for="layerRange">상자 겹 수</label><output id="layerOutput" for="layerRange">5겹</output></div><input id="layerRange" name="layers" type="range" min="5" max="30" value="5"><div class="range-ends"><span>살짝</span><span>아주 많이</span></div></div>
       <fieldset class="form-group paint-setting" id="paintSetting" hidden><legend>처음 던질 물감</legend><div class="palette-options"><button class="color-choice is-selected" type="button" data-paint="red" aria-label="빨강 물감" aria-pressed="true"></button><button class="color-choice paint-pink" type="button" data-paint="pink" aria-label="분홍 물감" aria-pressed="false"></button><button class="color-choice paint-blue" type="button" data-paint="blue" aria-label="파랑 물감" aria-pressed="false"></button><button class="color-choice paint-green" type="button" data-paint="green" aria-label="초록 물감" aria-pressed="false"></button><button class="color-choice paint-yellow" type="button" data-paint="yellow" aria-label="노랑 물감" aria-pressed="false"></button></div></fieldset>
       <div class="form-fields"><div class="form-group"><label for="messageInput">비밀 메시지</label><textarea id="messageInput" name="message" maxlength="120" required aria-describedby="messageHelp" rows="3">늘 고맙고, 네가 최고야!</textarea><div class="field-foot"><span id="messageHelp">최대 120자까지 쓸 수 있어요.</span><span id="messageCount">15 / 120</span></div></div><div class="form-group"><label for="senderInput">보내는 사람</label><input id="senderInput" name="sender" maxlength="24" value="장난꾸러기" autocomplete="off"><small class="field-help">이름은 카드에 함께 표시돼요.</small></div></div>
@@ -139,10 +151,10 @@
         <div class="message-suggestions" id="messageSuggestions" role="group" aria-label="추천 문구"></div>
       </section>
       <section class="message-live-preview" aria-label="카드 미리보기"><span class="preview-label">카드 미리보기</span><p id="messagePreviewText">늘 고맙고, 네가 최고야!</p><span id="senderPreview">— 장난꾸러기</span></section>
-      <div class="form-group postscript-field"><label for="postscriptInput">숨겨 둔 추신 <span>(선택)</span></label><textarea id="postscriptInput" name="postscript" maxlength="80" aria-describedby="postscriptHelp" rows="2" placeholder="예: 사실 오늘 네가 좋아하는 간식도 준비했어!"></textarea><div class="field-foot"><span id="postscriptHelp">본문을 확인한 뒤 봉투를 열면 보여요.</span><span id="postscriptCount">0 / 80</span></div></div>
+      <fieldset class="form-group quiz-settings" id="quizSettings" hidden><legend>비밀 퀴즈</legend><label for="quizQuestion">친구에게 낼 질문</label><input id="quizQuestion" maxlength="80" placeholder="예: 내가 제일 좋아하는 간식은?"><label for="quizAnswer">정답</label><input id="quizAnswer" maxlength="24" placeholder="예: 초코 과자"><small>정답은 대소문자와 앞뒤 공백을 구분하지 않아요.</small></fieldset>
       <div class="form-error" id="formError" role="alert" hidden></div>
       <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>취소</button><button class="button button-primary" type="submit"><span>카드 링크 만들기</span><span aria-hidden="true">↗</span></button></div>
-      <div class="share-result" id="shareResult" hidden><p>링크를 만들었어요. 친구에게 보내 보세요!</p><small class="privacy-note">링크를 가진 사람은 메시지를 읽을 수 있어요. 민감한 정보는 적지 마세요.</small><div class="share-link-row"><input id="shareUrl" readonly aria-label="만든 카드 링크"><button class="button button-secondary" id="copyLink" type="button">링크 복사</button></div><a class="button button-secondary preview-link" id="previewCard" href="#" target="_blank" rel="noopener">새 탭에서 카드 보기 <span aria-hidden="true">↗</span></a><span id="copyStatus" role="status"></span></div>
+      <div class="share-result" id="shareResult" hidden><p>링크를 만들었어요. 친구에게 보내 보세요!</p><small class="privacy-note">링크를 가진 사람은 메시지와 퀴즈 정답을 확인할 수 있어요. 민감한 정보는 적지 마세요.</small><div class="share-link-row"><input id="shareUrl" readonly aria-label="만든 카드 링크"><button class="button button-secondary" id="copyLink" type="button">링크 복사</button></div><a class="button button-secondary preview-link" id="previewCard" href="#" target="_blank" rel="noopener">새 탭에서 카드 보기 <span aria-hidden="true">↗</span></a><span id="copyStatus" role="status"></span></div>
     </form>
   </dialog>
 </body>
