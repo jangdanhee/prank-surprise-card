@@ -8,6 +8,13 @@
     '좋은 일은 천천히 오는 법!',
     '열어 보는 솜씨가 제법인데요.'
   ];
+  const phraseLibrary = {
+    thanks: ['늘 고맙고, 네가 최고야!', '내 편이 되어 줘서 고마워.', '너랑 있으면 평범한 날도 재밌어.'],
+    birthday: ['생일 축하해! 오늘은 네가 주인공이야.', '맛있는 거 많이 먹고 행복한 하루 보내!', '올해도 신나는 일만 가득하길!'],
+    cheer: ['천천히 가도 괜찮아. 계속 응원할게.', '너는 생각보다 훨씬 잘하고 있어.', '오늘의 너도 충분히 멋져!'],
+    prank: ['선물은 없어. 대신 이 메시지를 줄게!', '여기까지 열었으니 이제 웃어 줘!', '배송비는 네 웃음으로 받을게.']
+  };
+  let phraseCategory = 'thanks';
   let hasSharedCard = false;
   let card = readCard();
   let remaining = card.layers;
@@ -62,6 +69,8 @@
     $('#layerOutput').value = `${card.layers}겹`;
     $('#messageCount').textContent = `${[...card.message].length} / 120`;
     $('#senderIntro').textContent = `${card.sender || '누군가'}가 보낸 카드가 도착했어요.`;
+    updateMessagePreview();
+    renderMessageSuggestions();
     setMode(card.mode);
     resetGift(false);
     selectPaint(card.paint);
@@ -104,12 +113,28 @@
     $('#messageInput').addEventListener('input', (event) => {
       const length = [...event.target.value].length;
       $('#messageCount').textContent = `${length} / 120`;
+      updateMessagePreview();
       clearError();
     });
-    $('#senderInput').addEventListener('input', clearError);
+    $('#senderInput').addEventListener('input', () => { clearError(); updateMessagePreview(); });
     $$('input[name="mode"]').forEach((radio) => radio.addEventListener('change', () => {
       $('#layerSetting').hidden = radio.value !== 'gift';
+      $('#paintSetting').hidden = radio.value !== 'tomato';
     }));
+    $$('.phrase-category').forEach((button) => button.addEventListener('click', () => {
+      phraseCategory = button.dataset.messageCategory;
+      $$('.phrase-category').forEach((category) => {
+        const active = category === button;
+        category.classList.toggle('is-active', active);
+        category.setAttribute('aria-pressed', String(active));
+      });
+      renderMessageSuggestions();
+    }));
+    $('#shuffleMessage').addEventListener('click', () => {
+      const current = $('#messageInput').value;
+      const options = phraseLibrary[phraseCategory].filter((message) => message !== current);
+      useSuggestedMessage(options[Math.floor(Math.random() * options.length)] || phraseLibrary[phraseCategory][0]);
+    });
     $('#createForm').addEventListener('submit', createCard);
     $('#copyLink').addEventListener('click', copyLink);
     $$('.color-choice').forEach((button) => button.addEventListener('click', () => {
@@ -147,6 +172,7 @@
     $('#giftTab').setAttribute('aria-selected', String(isGift));
     $('#tomatoTab').setAttribute('aria-selected', String(!isGift));
     $('#layerSetting').hidden = $('#createForm input[name="mode"]:checked').value !== 'gift';
+    $('#paintSetting').hidden = $('#createForm input[name="mode"]:checked').value !== 'tomato';
     if (!isGift) requestAnimationFrame(sizePaintCanvas);
   }
 
@@ -380,6 +406,7 @@
     $('#messageInput').value = card.message;
     $('#senderInput').value = card.sender;
     $('#messageCount').textContent = `${[...card.message].length} / 120`;
+    updateMessagePreview();
     $('#layerRange').value = card.layers;
     $('#layerOutput').value = `${card.layers}겹`;
     $$('input[name="mode"]').forEach((radio) => { radio.checked = radio.value === card.mode; });
@@ -402,11 +429,39 @@
     $('#previewCard').href = location.href;
     $('#shareResult').hidden = false;
     $('#senderIntro').textContent = `${card.sender || '누군가'}가 보낸 카드가 도착했어요.`;
+    updateMessagePreview();
     resetGift(false);
     resetPaint();
     setMode(card.mode);
     playTone('tap');
     $('#copyStatus').textContent = '새 카드 설정이 이 화면에도 적용됐어요.';
+  }
+
+  function renderMessageSuggestions() {
+    const container = $('#messageSuggestions');
+    if (!container) return;
+    container.replaceChildren();
+    phraseLibrary[phraseCategory].forEach((message) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'phrase-suggestion';
+      button.textContent = message;
+      button.addEventListener('click', () => useSuggestedMessage(message));
+      container.append(button);
+    });
+  }
+
+  function useSuggestedMessage(message) {
+    $('#messageInput').value = [...message].slice(0, 120).join('');
+    $('#messageCount').textContent = `${[...$('#messageInput').value].length} / 120`;
+    updateMessagePreview();
+    clearError();
+  }
+
+  function updateMessagePreview() {
+    if (!$('#messagePreviewText')) return;
+    $('#messagePreviewText').textContent = $('#messageInput').value.trim() || '메시지가 여기에 보여요.';
+    $('#senderPreview').textContent = $('#senderInput').value.trim() ? `— ${$('#senderInput').value.trim()}` : '보내는 사람';
   }
 
   function setError(message, field) {
