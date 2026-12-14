@@ -1,5 +1,5 @@
 (() => {
-  const defaults = { mode: 'gift', layers: 5, message: '늘 고맙고, 네가 최고야!', sender: '장난꾸러기', paint: 'red' };
+  const defaults = { mode: 'gift', layers: 5, message: '늘 고맙고, 네가 최고야!', postscript: '', sender: '장난꾸러기', paint: 'red' };
   const paintColors = { red: '--paint-red', pink: '--paint-pink', blue: '--paint-blue', green: '--paint-green', yellow: '--paint-yellow' };
   const quotes = [
     '안에 또 뭐가 있을까요?',
@@ -56,6 +56,7 @@
         mode: decoded.mode === 'tomato' ? 'tomato' : 'gift',
         layers: Math.max(5, Math.min(30, Number(decoded.layers) || defaults.layers)),
         message: typeof decoded.message === 'string' ? [...decoded.message].slice(0, 120).join('') : defaults.message,
+        postscript: typeof decoded.postscript === 'string' ? [...decoded.postscript].slice(0, 80).join('') : '',
         sender: typeof decoded.sender === 'string' ? [...decoded.sender].slice(0, 24).join('') : defaults.sender,
         paint: Object.keys(paintColors).includes(decoded.paint) ? decoded.paint : defaults.paint
       };
@@ -64,6 +65,8 @@
 
   function init() {
     $('#messageInput').value = card.message;
+    $('#postscriptInput').value = card.postscript || '';
+    $('#postscriptCount').textContent = `${[...(card.postscript || '')].length} / 80`;
     $('#senderInput').value = card.sender;
     $('#layerRange').value = card.layers;
     $('#layerOutput').value = `${card.layers}겹`;
@@ -117,6 +120,9 @@
       clearError();
     });
     $('#senderInput').addEventListener('input', () => { clearError(); updateMessagePreview(); });
+    $('#postscriptInput').addEventListener('input', (event) => {
+      $('#postscriptCount').textContent = `${[...event.target.value].length} / 80`;
+    });
     $$('input[name="mode"]').forEach((radio) => radio.addEventListener('change', () => {
       $('#layerSetting').hidden = radio.value !== 'gift';
       $('#paintSetting').hidden = radio.value !== 'tomato';
@@ -150,6 +156,12 @@
       }
     });
     $('#showMessage').addEventListener('click', () => showResult('paintResult'));
+    $$('[data-reveal-postscript]').forEach((button) => button.addEventListener('click', () => {
+      const message = button.nextElementSibling;
+      message.hidden = false;
+      button.hidden = true;
+      playTone('pop');
+    }));
     $('#undoPaint').addEventListener('click', undoPaint);
     $('#clearPaint').addEventListener('click', () => {
       resetPaint();
@@ -235,6 +247,11 @@
   function fillResult(result) {
     $('.secret-message', result).textContent = card.message || '메시지를 준비하지 못했어요.';
     $('.result-sender', result).textContent = card.sender ? `— ${card.sender}` : '';
+    const postscriptButton = $('[data-reveal-postscript]', result);
+    const postscriptMessage = $('.postscript-message', result);
+    postscriptMessage.textContent = card.postscript;
+    postscriptButton.hidden = !card.postscript;
+    postscriptMessage.hidden = true;
   }
 
   function showResult(id) {
@@ -431,6 +448,8 @@
     $('#copyStatus').textContent = '';
     clearError();
     $('#messageInput').value = card.message;
+    $('#postscriptInput').value = card.postscript || '';
+    $('#postscriptCount').textContent = `${[...(card.postscript || '')].length} / 80`;
     $('#senderInput').value = card.sender;
     $('#messageCount').textContent = `${[...card.message].length} / 120`;
     updateMessagePreview();
@@ -448,7 +467,8 @@
     if ([...message].length > 120) { setError('메시지는 120자 안으로 적어 주세요.', $('#messageInput')); return; }
     const mode = $('input[name="mode"]:checked').value;
     const sender = [...$('#senderInput').value.trim()].slice(0, 24).join('');
-    card = { mode, layers: Math.max(5, Math.min(30, Number($('#layerRange').value) || 5)), message, sender, paint: currentPaint };
+    const postscript = [...$('#postscriptInput').value.trim()].slice(0, 80).join('');
+    card = { mode, layers: Math.max(5, Math.min(30, Number($('#layerRange').value) || 5)), message, postscript, sender, paint: currentPaint };
     remaining = card.layers;
     const encoded = encodeCard(card);
     history.replaceState(null, '', `${location.pathname}${location.search}#${encoded}`);

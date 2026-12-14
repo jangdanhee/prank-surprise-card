@@ -126,6 +126,9 @@ button { color: inherit; }
 .result-spark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; background: var(--color-accent); color: var(--color-ink); }
 .result-card > p { margin-top: var(--space-md); color: var(--color-muted); font-size: 14px; }
 .result-card h4 { margin-top: var(--space-xs); font-size: clamp(23px, 2.6vw, 34px); line-height: 1.32; overflow-wrap: anywhere; }
+.postscript-envelope { margin-top: var(--space-md); padding: 11px 16px; border: 1px dashed var(--color-accent-2); border-radius: 12px; background: var(--color-sugar); color: var(--color-accent-2); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: transform var(--dur-short) var(--ease-snap), background-color var(--dur-short) var(--ease-snap); }
+.postscript-envelope:hover { transform: translateY(-2px) rotate(-1deg); background: color-mix(in oklab, var(--color-sugar) 75%, var(--color-accent)); }
+.postscript-message { width: 100%; margin-top: var(--space-md); padding: var(--space-md); border-radius: 14px; background: var(--color-sugar); color: var(--color-ink-2); font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; animation: card-arrive 350ms var(--ease-out); }
 .result-sender { margin-top: var(--space-md); color: var(--color-accent-2); font-size: 14px; font-weight: 600; }
 .tomato-panel { grid-template-columns: minmax(270px, .78fr) minmax(0, 1.45fr); }
 .tomato-panel .game-instructions { padding-top: var(--space-xl); padding-bottom: 36px; }
@@ -225,6 +228,10 @@ button { color: inherit; }
 .phrase-suggestion { min-height: 58px; padding: var(--space-sm); border: 1px solid var(--color-rule); border-radius: 13px; background: var(--color-card); color: var(--color-ink-2); cursor: pointer; font-size: 11px; line-height: 1.45; text-align: left; transition: translate var(--dur-short) var(--ease-snap), border-color var(--dur-short) var(--ease-snap); }
 .phrase-suggestion:hover { translate: 0 -2px; border-color: var(--color-accent-deep); }
 .message-live-preview { position: relative; margin: 0 0 var(--space-md); padding: var(--space-md) var(--space-lg); border-radius: 16px; background: var(--color-sugar); box-shadow: inset 4px 0 0 var(--color-accent-2); }
+.postscript-field { margin-bottom: var(--space-md); padding: var(--space-md); border-radius: 16px; background: var(--color-paper-2); }
+.postscript-field label span { color: var(--color-muted); font-size: 12px; font-weight: 400; }
+.postscript-field textarea { width: 100%; min-height: 66px; padding: var(--space-sm); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); line-height: 1.5; resize: vertical; }
+.postscript-field textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .preview-label { display: block; margin-bottom: var(--space-xs); color: var(--color-accent-2); font-size: 11px; font-weight: 600; }
 #messagePreviewText { min-height: 1.5em; color: var(--color-ink); font-size: 16px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
 #senderPreview { display: block; min-height: 1lh; margin-top: var(--space-xs); color: var(--color-muted); font-size: 12px; text-align: right; }
