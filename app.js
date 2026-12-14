@@ -150,6 +150,12 @@
       }
     });
     $('#showMessage').addEventListener('click', () => showResult('paintResult'));
+    $('#undoPaint').addEventListener('click', undoPaint);
+    $('#clearPaint').addEventListener('click', () => {
+      resetPaint();
+      playTone('tap');
+      $('#paintBoard').focus({ preventScroll: true });
+    });
     window.addEventListener('hashchange', () => {
       card = readCard();
       remaining = card.layers;
@@ -234,7 +240,10 @@
   function showResult(id) {
     fillResult($(`#${id}`));
     $(`#${id}`).hidden = false;
-    if (id === 'paintResult') $('#paintSecret').setAttribute('aria-hidden', 'true');
+    if (id === 'paintResult') {
+      $('#paintSecret').setAttribute('aria-hidden', 'true');
+      $('#paintTools').hidden = true;
+    }
     $('#boardInstruction').hidden = true;
     playTone('fanfare');
     burst($('.paint-stage'), 60);
@@ -260,6 +269,7 @@
     splashes.push({ x: Math.max(.04, Math.min(.96, x)), y: Math.max(.06, Math.min(.94, y)), color: currentPaint, seed: Math.random() * 10, size: .18 + Math.random() * .055 });
     drawPaint();
     updatePaintProgress();
+    syncPaintControls();
     if (!keyboard && Number.isFinite(clientX)) flyTomato(clientX, clientY);
     playTone('splat');
     if (hitPercent >= 55) $('#revealHelp').textContent = '준비됐어요. 메시지를 확인해 보세요.';
@@ -378,15 +388,32 @@
     $('#showMessage').disabled = hitPercent < 55;
   }
 
+  function syncPaintControls() {
+    const canEdit = splashes.length > 0 && $('#paintResult').hidden;
+    $('#undoPaint').disabled = !canEdit;
+    $('#clearPaint').disabled = !canEdit;
+  }
+
+  function undoPaint() {
+    if (!splashes.length || !$('#paintResult').hidden) return;
+    splashes.pop();
+    drawPaint();
+    updatePaintProgress();
+    syncPaintControls();
+    playTone('tap');
+  }
+
   function resetPaint() {
     splashes = [];
     hitPercent = 0;
     $('#paintResult').hidden = true;
+    $('#paintTools').hidden = false;
     $('#boardInstruction').hidden = false;
     $('#showMessage').disabled = true;
     $('#revealHelp').textContent = '절반 넘게 칠하면 메시지를 볼 수 있어요.';
     $('#paintSecret').textContent = card.message;
     setProgress($('#paintProgress'), $('#paintProgressText'), 0);
+    syncPaintControls();
     requestAnimationFrame(() => { sizePaintCanvas(); drawPaint(); });
   }
 

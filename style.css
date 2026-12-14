@@ -151,6 +151,9 @@ button { color: inherit; }
 .board-instruction { position: absolute; z-index: 1; right: 0; bottom: 8%; left: 0; color: var(--color-muted); font-size: 12px; text-align: center; pointer-events: none; }
 .paint-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .board-caption { margin-top: 20px; color: var(--color-muted); font-size: 13px; text-align: center; }
+.paint-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.paint-tools .button { min-height: 44px; padding: 0 var(--space-md); font-size: 12px; }
+.paint-tools .button:disabled { opacity: .48; cursor: not-allowed; }
 .tomato-toss { position: fixed; z-index: var(--z-toast); display: none; width: 54px; pointer-events: none; }
 .tomato-toss.is-flying { display: block; animation: tomato-fly 480ms var(--ease-out) forwards; }
 .tomato-toss svg { width: 100%; filter: drop-shadow(0 5px 4px var(--color-shadow)); }
@@ -230,6 +233,7 @@ button { color: inherit; }
 .form-error { margin-bottom: var(--space-sm); padding: var(--space-sm) var(--space-sm); border-radius: 12px; background: color-mix(in oklab, var(--color-error) 11%, var(--color-card)); color: var(--color-error); font-size: 13px; }
 .share-result { margin-top: 20px; padding: var(--space-md); border-radius: 17px; background: color-mix(in oklab, var(--color-mint) 25%, var(--color-paper)); }
 .share-result > p { margin-bottom: var(--space-sm); color: var(--color-mint-deep); font-size: 13px; font-weight: 600; }
+.privacy-note { display: block; margin: calc(var(--space-xs) * -1) 0 var(--space-sm); color: var(--color-muted); font-size: 11px; line-height: 1.55; }
 .share-link-row { display: flex; align-items: center; gap: var(--space-xs); }
 .share-link-row input { min-width: 0; font-size: 12px; }
 .share-link-row .button { min-height: 46px; padding-inline: var(--space-sm); white-space: nowrap; font-size: 12px; }
